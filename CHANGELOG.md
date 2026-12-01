@@ -2,6 +2,16 @@
 
 All notable changes to Nexstrap are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.46.0] - 2026-12-01
+
+### Crash helper, accessibility and performance overlay
+
+### Added
+- **Crash helper**: offers likely clues from Roblox's recent log and practical next steps, while making clear that log clues don't prove the cause.
+- **Accessibility options**: higher contrast and reduced motion in Appearance settings.
+- **In-game performance overlay**: a click-through panel with Roblox CPU/GPU usage and available CPU/GPU temperatures. Use Roblox's built-in Shift+F5 stats for FPS.
+- **Game settings button**: opens the selected game's performance profile directly from its card.
+
 ## [1.45.0] - 2026-11-25
 
 ### Added

@@ -47,15 +47,20 @@ public sealed class CrashAlerts : ICrashAlerts
         if (!_settings.Current.Notifications.CrashAlerts || _searching()) return;
 
         var title = Loc.Get("Crash.Title");
+        var diagnosis = CrashTroubleshooter.Analyze(crash.LogPath, crash.ExitCode);
         if (ServerToRejoin(crash) is not { } server)
         {
-            if (_dialogs.Choose(title, Loc.Get("Crash.Text"), Loc.Get("Crash.OpenLogs"), null, Loc.Get("Crash.Close")) == DialogChoice.Confirm)
+            var message = diagnosis is null ? Loc.Get("Crash.Text") : Loc.Format("CrashHelper.InCrashAlert", Loc.Get("Crash.Text") + Environment.NewLine + Environment.NewLine + diagnosis.Summary + " " + diagnosis.Advice);
+            if (_dialogs.Choose(title, message, Loc.Get("Crash.OpenLogs"), null, Loc.Get("Crash.Close")) == DialogChoice.Confirm)
                 OpenLogs(crash);
             return;
         }
 
         var name = server.Name.Length > 0 ? server.Name : Loc.Format("Launch.Place", server.PlaceId);
-        switch (_dialogs.Choose(title, Loc.Format("Crash.InGame", name), Loc.Get("Crash.Rejoin"), Loc.Get("Crash.OpenLogs"), Loc.Get("Crash.Close")))
+        var inGameMessage = Loc.Format("Crash.InGame", name);
+        if (diagnosis is not null)
+            inGameMessage = Loc.Format("CrashHelper.InCrashAlert", inGameMessage + Environment.NewLine + Environment.NewLine + diagnosis.Summary + " " + diagnosis.Advice);
+        switch (_dialogs.Choose(title, inGameMessage, Loc.Get("Crash.Rejoin"), Loc.Get("Crash.OpenLogs"), Loc.Get("Crash.Close")))
         {
             case DialogChoice.Confirm: Rejoin(); break;
             case DialogChoice.Extra: OpenLogs(crash); break;

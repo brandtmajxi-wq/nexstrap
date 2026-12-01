@@ -101,7 +101,7 @@ public partial class MainWindow : Window
     {
         PageScroller.ScrollToTop();
         var style = _settings.Current.Appearance.PageTransition;
-        if (style == PageTransition.None || LowEndMode.On) return;
+        if (style == PageTransition.None || !LowEndMode.Animate) return;
 
         var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = new CubicEase() };
         PageHost.BeginAnimation(OpacityProperty, fade);

@@ -31,6 +31,12 @@ public sealed partial class GameItem(long placeId, string name, bool isFavorite)
     private bool _isFavorite = isFavorite;
 
     [ObservableProperty]
+    private GameProfileRow? _profileEditor;
+
+    [ObservableProperty]
+    private bool _isProfileOpen;
+
+    [ObservableProperty]
     private string? _playedText;
 
     /// <summary>Your own note on this game, saved in Settings.json.</summary>
@@ -154,10 +160,23 @@ public sealed partial class GamesViewModel : PageViewModel
     }
 
     [RelayCommand]
-    private void AddProfile(GameItem game) => _profiles.Add(game.PlaceId, game.Name);
+    private void AddProfile(GameItem game)
+    {
+        if (game.ProfileEditor is null)
+            game.ProfileEditor = new GameProfileRow(_profiles.Add(game.PlaceId, game.Name), _profiles);
+        game.IsProfileOpen = !game.IsProfileOpen;
+    }
 
     [RelayCommand]
-    private void RemoveProfile(GameProfileRow row) => _profiles.Remove(row.Profile);
+    private void RemoveProfile(GameProfileRow row)
+    {
+        _profiles.Remove(row.Profile);
+        foreach (var game in Favorites.Concat(Recent).Concat(SearchResults).Where(g => g.PlaceId == row.Profile.PlaceId))
+        {
+            game.ProfileEditor = null;
+            game.IsProfileOpen = false;
+        }
+    }
 
     private readonly ISettingsService _settings;
     private readonly ILaunchCoordinator _launch;
@@ -399,7 +418,10 @@ public sealed partial class GamesViewModel : PageViewModel
     {
         var game = new GameItem(placeId, name, favorite)
         {
-            Note = _settings.Current.Launcher.GameNotes.GetValueOrDefault(placeId) ?? ""
+            Note = _settings.Current.Launcher.GameNotes.GetValueOrDefault(placeId) ?? "",
+            ProfileEditor = _profiles.Profiles.FirstOrDefault(p => p.PlaceId == placeId) is { } profile
+                ? new GameProfileRow(profile, _profiles)
+                : null
         };
         game.SaveNote = SaveNote;
         return game;
@@ -426,7 +448,7 @@ public sealed partial class GamesViewModel : PageViewModel
 
     internal static string Tidy(string note)
     {
-        note = string.Join(' ', note.Split(['\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries)).Trim();
+        note = string.Join(' ', note.Split(new[] { '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries)).Trim();
         return note.Length > NoteLength ? note[..NoteLength].TrimEnd() : note;
     }
 

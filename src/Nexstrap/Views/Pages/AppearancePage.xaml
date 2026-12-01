@@ -257,13 +257,20 @@
 
         </StackPanel>
 
-        <!-- ===== App size ===== -->
-        <TextBlock Text="{DynamicResource L.Appearance.AppSize}" Style="{StaticResource SectionHeader}" />
-        <ui:SettingCard Icon="&#xE8A3;" Header="{DynamicResource L.Appearance.AppSize}" Description="{DynamicResource L.Appearance.AppSize.Text}">
-            <ComboBox Width="190" ItemsSource="{Binding ScaleChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                      SelectedValue="{Binding UiScale}" AutomationProperties.Name="{DynamicResource L.Appearance.AppSize}" />
-        </ui:SettingCard>
-
+        <!-- ===== Accessibility ===== -->
+        <StackPanel>
+            <TextBlock Text="{DynamicResource L.Accessibility.Title}" Style="{StaticResource SectionHeader}" />
+            <ui:SettingCard Icon="&#xE8A3;" Header="{DynamicResource L.Appearance.AppSize}" Description="{DynamicResource L.Appearance.AppSize.Text}">
+                <ComboBox Width="190" ItemsSource="{Binding ScaleChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                          SelectedValue="{Binding UiScale}" AutomationProperties.Name="{DynamicResource L.Appearance.AppSize}" />
+            </ui:SettingCard>
+            <ui:SettingCard Icon="&#xE8A4;" Header="{DynamicResource L.Accessibility.HighContrast}" Description="{DynamicResource L.Accessibility.HighContrast.Text}">
+                <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding HighContrast}" AutomationProperties.Name="{DynamicResource L.Accessibility.HighContrast}" />
+            </ui:SettingCard>
+            <ui:SettingCard Icon="&#xE945;" Header="{DynamicResource L.Accessibility.ReduceMotion}" Description="{DynamicResource L.Accessibility.ReduceMotion.Text}">
+                <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding ReduceMotion}" AutomationProperties.Name="{DynamicResource L.Accessibility.ReduceMotion}" />
+            </ui:SettingCard>
+        </StackPanel>
         <!-- ===== Sidebar ===== -->
         <DockPanel Margin="2,18,0,10">
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="{DynamicResource L.Appearance.Sidebar.Reset}" ui:Ui.Icon="&#xE72C;" Padding="10,4"

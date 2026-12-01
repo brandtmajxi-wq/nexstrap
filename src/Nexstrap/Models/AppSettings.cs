@@ -355,6 +355,9 @@ public sealed class LauncherSettings
     /// <summary>Low-end PC mode: no animations, weather, snow, page transitions or background blur in Nexstrap.</summary>
     public bool LowEndMode { get; set; }
 
+    /// <summary>DEV-only floating performance overlay, shown while a Roblox session is active.</summary>
+    public bool ShowPerformanceOverlay { get; set; } = true;
+
     /// <summary>Your own notes on games (place ID → note), shown on the Games page.</summary>
     public Dictionary<long, string> GameNotes { get; set; } = [];
 
@@ -449,6 +452,12 @@ public sealed class AppearanceSettings
     public bool CompactSidebar { get; set; }
     public bool GradientButtons { get; set; }
 
+    /// <summary>Stronger text and border contrast for accessibility.</summary>
+    public bool HighContrast { get; set; }
+
+    /// <summary>Stops moving page and scene effects without changing the selected theme.</summary>
+    public bool ReduceMotion { get; set; }
+
     /// <summary>Second gradient colour; null uses a lighter accent.</summary>
     public string? GradientColor { get; set; }
 
@@ -481,6 +490,8 @@ public sealed class AppearanceSettings
         PageTransition = other.PageTransition;
         CompactSidebar = other.CompactSidebar;
         GradientButtons = other.GradientButtons;
+        HighContrast = other.HighContrast;
+        ReduceMotion = other.ReduceMotion;
         GradientColor = other.GradientColor;
         BackgroundBlur = other.BackgroundBlur;
         BrandName = other.BrandName;

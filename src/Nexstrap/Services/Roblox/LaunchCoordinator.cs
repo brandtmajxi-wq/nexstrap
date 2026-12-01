@@ -98,7 +98,8 @@ public sealed class LaunchCoordinator(
         if (!quiet && settings.Current.Launcher.CloseAfterLaunch)
         {
             await Task.Delay(1500); // let Roblox take focus first
-            if (presence.KeepsRunningDuringSession || companions.NeedsToWatchSession || history.IsRecording)
+            if (presence.KeepsRunningDuringSession || companions.NeedsToWatchSession || history.IsRecording
+                || settings.Current.Launcher.ShowPerformanceOverlay)
             {
                 // Presence and companion cleanup live as long as Nexstrap does: hide instead of exiting.
                 Application.Current.MainWindow?.Hide();

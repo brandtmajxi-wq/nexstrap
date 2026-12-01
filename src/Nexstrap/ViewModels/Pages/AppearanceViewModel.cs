@@ -497,6 +497,18 @@ public sealed partial class AppearanceViewModel : PageViewModel
 
     // ===== App size =====
 
+    public bool HighContrast
+    {
+        get => Current.HighContrast;
+        set { if (value != Current.HighContrast) _appearance.ChangeDesign(a => a.HighContrast = value); }
+    }
+
+    public bool ReduceMotion
+    {
+        get => Current.ReduceMotion;
+        set { if (value != Current.ReduceMotion) _appearance.ChangeDesign(a => a.ReduceMotion = value); }
+    }
+
     public IReadOnlyList<Choice<double>> ScaleChoices { get; } =
         [new(0.85, "85%"), new(1d, "100%"), new(1.15, "115%"), new(1.3, "130%")];
 

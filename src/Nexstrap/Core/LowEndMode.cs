@@ -10,6 +10,7 @@ namespace Nexstrap.Core;
 public static class LowEndMode
 {
     public static bool On { get; private set; }
+    public static bool ReduceMotion { get; private set; }
 
     /// <summary>Raised on the thread that changed it.</summary>
     public static event EventHandler? Changed;
@@ -21,6 +22,13 @@ public static class LowEndMode
         Changed?.Invoke(null, EventArgs.Empty);
     }
 
+    public static void SetReduceMotion(bool reduceMotion)
+    {
+        if (ReduceMotion == reduceMotion) return;
+        ReduceMotion = reduceMotion;
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
+
     /// <summary>Whether moving effects should run: Windows' animation effects on, and low-end mode off.</summary>
-    public static bool Animate => SystemParameters.ClientAreaAnimation && !On;
+    public static bool Animate => SystemParameters.ClientAreaAnimation && !On && !ReduceMotion;
 }

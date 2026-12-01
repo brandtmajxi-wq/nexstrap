@@ -104,6 +104,7 @@ public partial class App : Application
         _services.GetRequiredService<Services.Clips.IClipService>();
         _services.GetRequiredService<ISessionComforts>();
         _services.GetRequiredService<IBackgroundMute>();
+        _services.GetRequiredService<PerformanceOverlayService>().Start();
         // Old exe and downloaded update files from a previous self-update.
         _services.GetRequiredService<IUpdateInstaller>().CleanUpAfterUpdate();
 
@@ -412,6 +413,7 @@ public partial class App : Application
         services.AddSingleton<IGameShortcutService, GameShortcutService>();
         services.AddSingleton<ILaunchCoordinator, LaunchCoordinator>();
         services.AddSingleton<IServerBrowserService, ServerBrowserService>();
+        services.AddSingleton<PerformanceOverlayService>();
         services.AddSingleton<IConfigTransferService, ConfigTransferService>();
         services.AddSingleton<IInstallService, InstallService>();
         services.AddSingleton<SetupViewModel>();

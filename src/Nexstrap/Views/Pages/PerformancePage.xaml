@@ -59,6 +59,11 @@
             </StackPanel>
         </Border>
 
+        <ui:SettingCard Icon="&#xE7F4;" Header="{DynamicResource L.Performance.Overlay}" Description="{DynamicResource L.Performance.Overlay.Text}"
+                        Margin="0,8,0,8">
+            <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding PerformanceOverlay}" AutomationProperties.Name="{DynamicResource L.Performance.Overlay}" />
+        </ui:SettingCard>
+
         <!-- ===== Presets ===== -->
         <TextBlock Text="{DynamicResource L.Appearance.Presets}" Style="{StaticResource SectionHeader}" />
         <TextBlock Text="{DynamicResource L.Performance.SetsRobloxsFrameRateCapAnd}"

@@ -7,10 +7,29 @@
              xmlns:vm="clr-namespace:Nexstrap.ViewModels.Pages"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:GamesViewModel}">
     <UserControl.Resources>
+        <DataTemplate x:Key="GameProfileEditor" DataType="{x:Type vm:GameProfileRow}">
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{DynamicResource L.Games.Profiles}" Style="{StaticResource Text.Caption}" Margin="0,0,0,5" />
+                <WrapPanel>
+                    <ComboBox Width="105" Margin="0,0,6,4" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Fps}" AutomationProperties.Name="{Binding Name, StringFormat='FPS for {0}'}"
+                              ItemsSource="{Binding DataContext.FpsChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    <ComboBox Width="105" Margin="0,0,6,4" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Quality}" AutomationProperties.Name="{Binding Name, StringFormat='Quality for {0}'}"
+                              ItemsSource="{Binding DataContext.QualityChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    <ComboBox Width="110" Margin="0,0,6,4" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding GraphicsApi}" AutomationProperties.Name="{Binding Name, StringFormat='Graphics API for {0}'}"
+                              ItemsSource="{Binding DataContext.ProfileApiChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    <ComboBox Width="72" Margin="0,0,6,4" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Msaa}" AutomationProperties.Name="{Binding Name, StringFormat='Anti-aliasing for {0}'}"
+                              ItemsSource="{Binding DataContext.ProfileMsaaChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    <ComboBox Width="98" Margin="0,0,0,4" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Textures}" AutomationProperties.Name="{Binding Name, StringFormat='Texture quality for {0}'}"
+                              ItemsSource="{Binding DataContext.ProfileTextureChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                </WrapPanel>
+            </StackPanel>
+        </DataTemplate>
+
         <!-- One tile for both lists -->
         <DataTemplate x:Key="GameTile" DataType="{x:Type vm:GameItem}">
             <Border Style="{StaticResource Card}" Padding="10" Margin="0,0,0,8">
-                <DockPanel>
+                <StackPanel>
+                    <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource L.Games.Play}" ui:Ui.Icon="&#xE768;" Padding="12,5"
                                 AutomationProperties.Name="{Binding Name, StringFormat='Play {0}'}"
@@ -24,8 +43,8 @@
                         <Button Style="{StaticResource Button.Icon}" Content="&#xE70B;" FontFamily="{StaticResource Font.Icons}" ToolTip="{DynamicResource L.Games.Note}"
                                 AutomationProperties.Name="{Binding Name, StringFormat='Note for {0}'}"
                                 Command="{Binding DataContext.EditNoteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                        <Button Style="{StaticResource Button.Icon}" Content="&#xE713;" FontFamily="{StaticResource Font.Icons}" ToolTip="{DynamicResource L.Games.Profile.Add}"
-                                AutomationProperties.Name="{Binding Name, StringFormat='Profile for {0}'}"
+                        <Button Style="{StaticResource Button.Icon}" Content="&#xE713;" FontFamily="{StaticResource Font.Icons}" ToolTip="{DynamicResource L.Games.Profile.Settings}"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Performance settings for {0}'}"
                                 Command="{Binding DataContext.AddProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                         <Button FontFamily="{StaticResource Font.Icons}" ToolTip="{DynamicResource L.Games.Favorite}"
                                 AutomationProperties.Name="{Binding Name, StringFormat='Favorite {0}'}"
@@ -64,7 +83,10 @@
                             </TextBox.InputBindings>
                         </TextBox>
                     </StackPanel>
-                </DockPanel>
+                    </DockPanel>
+                    <ContentControl Content="{Binding ProfileEditor}" ContentTemplate="{StaticResource GameProfileEditor}"
+                                    Visibility="{Binding IsProfileOpen, Converter={StaticResource BoolToVisibility}}" Margin="0,0,0,4" />
+                </StackPanel>
             </Border>
         </DataTemplate>
 
@@ -145,10 +167,12 @@
                         <Button Style="{StaticResource Button.Icon}" Content="&#xE70B;" FontFamily="{StaticResource Font.Icons}" ToolTip="{DynamicResource L.Games.Note}"
                                 AutomationProperties.Name="{Binding Name, StringFormat='Note for {0}'}"
                                 Command="{Binding DataContext.EditNoteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                        <Button Style="{StaticResource Button.Icon}" Content="&#xE713;" FontFamily="{StaticResource Font.Icons}" ToolTip="{DynamicResource L.Games.Profile.Add}"
-                                AutomationProperties.Name="{Binding Name, StringFormat='Profile for {0}'}"
+                        <Button Style="{StaticResource Button.Icon}" Content="&#xE713;" FontFamily="{StaticResource Font.Icons}" ToolTip="{DynamicResource L.Games.Profile.Settings}"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Performance settings for {0}'}"
                                 Command="{Binding DataContext.AddProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                     </StackPanel>
+                    <ContentControl Content="{Binding ProfileEditor}" ContentTemplate="{StaticResource GameProfileEditor}"
+                                    Visibility="{Binding IsProfileOpen, Converter={StaticResource BoolToVisibility}}" Margin="12,0,12,10" />
                 </StackPanel>
             </Border>
             <DataTemplate.Triggers>

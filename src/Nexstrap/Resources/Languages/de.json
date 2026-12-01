@@ -1216,5 +1216,6 @@
   "Performance.Diagnostics.Title": "Leistungsdiagnose",
   "Performance.Diagnostics.Text": "Windows-Messung der CPU-Auslastung und des Arbeitsspeichers von Roblox. Für FPS, Framezeit und Grafikdetails im Spiel öffne die integrierte Leistungsanzeige im Roblox-Menü.",
   "Performance.Diagnostics.NotRunning": "Roblox läuft nicht. Starte ein Spiel, um Messwerte zu erfassen.",
-  "Performance.Diagnostics.Sample": "{0} Roblox-Prozess(e) · {1:0}% CPU · {2:0} MB Arbeitsspeicher"
+  "Performance.Diagnostics.Sample": "{0} Roblox-Prozess(e) · {1:0}% CPU · {2:0} MB Arbeitsspeicher",
+  "Games.Profile.Settings": "Spiele-Leistungseinstellungen"
 }

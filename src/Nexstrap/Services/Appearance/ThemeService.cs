@@ -63,6 +63,7 @@ public sealed class ThemeService(ILogger<ThemeService> logger) : IThemeService
     public void ApplyDesign(AppearanceSettings appearance)
     {
         _design = appearance;
+        LowEndMode.SetReduceMotion(appearance.ReduceMotion);
 
         var radii = DesignTokens.RadiiFor(appearance.Corners);
         Resources["Radius.Card"] = new CornerRadius(radii.Card);
@@ -74,6 +75,14 @@ public sealed class ThemeService(ILogger<ThemeService> logger) : IThemeService
         Resources["Sidebar.Width"] = new GridLength(compact ? DesignTokens.IconSidebar : DesignTokens.FullSidebar);
         Resources["Sidebar.LabelVisibility"] = compact ? Visibility.Collapsed : Visibility.Visible;
         Resources["Sidebar.Compact"] = compact;
+
+        foreach (var key in new[] { "Brush.TextSecondary", "Brush.TextMuted", "Brush.Border" }) Resources.Remove(key);
+        if (appearance.HighContrast)
+        {
+            Resources["Brush.TextSecondary"] = Application.Current.FindResource("Brush.Text");
+            Resources["Brush.TextMuted"] = Application.Current.FindResource("Brush.Text");
+            Resources["Brush.Border"] = Application.Current.FindResource("Brush.BorderStrong");
+        }
 
         UpdateAccentFill();
         UpdateSurfaceTranslucency();

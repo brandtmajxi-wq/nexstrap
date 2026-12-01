@@ -1216,5 +1216,6 @@
   "Performance.Diagnostics.Title": "Диагностика производительности",
   "Performance.Diagnostics.Text": "Снимок Windows: загрузка процессора и память Roblox. Чтобы увидеть FPS, время кадра и графические показатели в игре, откройте встроенную статистику производительности через меню Roblox.",
   "Performance.Diagnostics.NotRunning": "Roblox не запущен. Запустите игру, чтобы получить данные.",
-  "Performance.Diagnostics.Sample": "Процессов Roblox: {0} · ЦП: {1:0}% · Память: {2:0} МБ"
+  "Performance.Diagnostics.Sample": "Процессов Roblox: {0} · ЦП: {1:0}% · Память: {2:0} МБ",
+  "Games.Profile.Settings": "Настройки производительности игры"
 }

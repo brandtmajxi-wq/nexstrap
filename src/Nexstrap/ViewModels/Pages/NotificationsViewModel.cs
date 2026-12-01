@@ -8,7 +8,7 @@ using Nexstrap.Services.Notifications;
 
 namespace Nexstrap.ViewModels.Pages;
 
-public sealed record CrashRow(string Game, string Detail, string LogPath);
+public sealed record CrashRow(string Game, string Detail, string LogPath, int? ExitCode);
 
 public sealed partial class NotificationsViewModel : PageViewModel
 {
@@ -148,6 +148,14 @@ public sealed partial class NotificationsViewModel : PageViewModel
     private void ShowCrashLog(CrashRow row) => _shell.ShowInFolder(row.LogPath);
 
     [RelayCommand]
+    private void TroubleshootCrash(CrashRow row)
+    {
+        var diagnosis = CrashTroubleshooter.Analyze(row.LogPath, row.ExitCode);
+        _dialogs.Show(Loc.Get("CrashHelper.Title"), diagnosis.Summary + Environment.NewLine + Environment.NewLine + diagnosis.Advice,
+            Nexstrap.Services.Dialogs.DialogKind.Info, diagnosis.Excerpt);
+    }
+
+    [RelayCommand]
     private void ClearCrashes()
     {
         if (_dialogs.Confirm(Loc.Get("Crashes.Clear.Title"), Loc.Get("Crashes.Clear.Text"), Loc.Get("Crashes.Clear")))
@@ -164,7 +172,7 @@ public sealed partial class NotificationsViewModel : PageViewModel
                 : Loc.Get("Crashes.Menu");
             var when = DateTime.SpecifyKind(crash.TimeUtc, DateTimeKind.Utc).ToLocalTime().ToString("g");
             var detail = crash.ExitCode is { } code ? $"{when} · {Loc.Format("Crashes.ExitCode", code)}" : when;
-            Crashes.Add(new CrashRow(game, detail, crash.LogPath));
+            Crashes.Add(new CrashRow(game, detail, crash.LogPath, crash.ExitCode));
         }
         OnPropertyChanged(nameof(HasCrashes));
     }

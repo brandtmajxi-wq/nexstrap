@@ -74,8 +74,12 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:CrashRow}">
                             <DockPanel Margin="0,6">
-                                <Button DockPanel.Dock="Right" Content="{DynamicResource L.Crashes.ShowLog}" Padding="10,4" VerticalAlignment="Center"
-                                        Command="{Binding DataContext.ShowCrashLogCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="{DynamicResource L.CrashHelper.Button}" Padding="10,4" Margin="0,0,6,0" VerticalAlignment="Center"
+                                            Command="{Binding DataContext.TroubleshootCrashCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    <Button Content="{DynamicResource L.Crashes.ShowLog}" Padding="10,4" VerticalAlignment="Center"
+                                            Command="{Binding DataContext.ShowCrashLogCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                </StackPanel>
                                 <TextBlock DockPanel.Dock="Left" Text="&#xE783;" Style="{StaticResource Text.Icon}" Foreground="{DynamicResource Brush.Danger}" Margin="0,2,12,0" VerticalAlignment="Top" />
                                 <StackPanel Margin="0,0,12,0">
                                     <TextBlock Text="{Binding Game}" Style="{StaticResource Text.Base}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />

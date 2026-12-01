@@ -1216,5 +1216,6 @@
   "Performance.Diagnostics.Title": "Diagnóstico de desempenho",
   "Performance.Diagnostics.Text": "Medição do Windows do uso de CPU e memória pelo Roblox. Para ver FPS, tempo de quadro e detalhes gráficos no jogo, abra as estatísticas de desempenho integradas pelo menu do Roblox.",
   "Performance.Diagnostics.NotRunning": "O Roblox não está aberto. Inicie um jogo para coletar uma medição.",
-  "Performance.Diagnostics.Sample": "{0} processo(s) do Roblox · {1:0}% CPU · {2:0} MB de memória"
+  "Performance.Diagnostics.Sample": "{0} processo(s) do Roblox · {1:0}% CPU · {2:0} MB de memória",
+  "Games.Profile.Settings": "Configurações de desempenho do jogo"
 }
