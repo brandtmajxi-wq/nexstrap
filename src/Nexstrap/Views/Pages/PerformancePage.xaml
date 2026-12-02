@@ -8,6 +8,12 @@
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:PerformanceViewModel}">
     <StackPanel>
 
+        <ui:SettingCard Icon="&#xE7BA;" Header="{DynamicResource L.Downtime.Title}" Description="{Binding GlobalDowntimeStatus}"
+                        Margin="0,0,0,10" Visibility="{Binding ShowGlobalDowntimeControl, Converter={StaticResource BoolToVisibility}}">
+            <Button Content="{Binding GlobalDowntimeAction}" Command="{Binding ToggleGlobalDowntimeCommand}"
+                    IsEnabled="{Binding IsChangingDowntime, Converter={StaticResource InverseBool}}" Padding="12,6" />
+        </ui:SettingCard>
+
         <!-- ===== Low-end PC mode ===== -->
         <ui:SettingCard Icon="&#xEC48;" Header="{DynamicResource L.Performance.LowEnd}" Description="{DynamicResource L.Performance.LowEnd.Text}" Margin="0,0,0,8">
             <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding LowEndMode}" AutomationProperties.Name="{DynamicResource L.Performance.LowEnd}" />

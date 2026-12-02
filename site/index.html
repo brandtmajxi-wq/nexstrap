@@ -78,6 +78,13 @@
   .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,15,19,0.2) 0%, rgba(14,15,19,0.55) 55%, var(--bg) 100%); }
   .hero .wrap { position: relative; z-index: 1; }
   .hero-logo { width: 84px; height: 84px; margin-bottom: 22px; filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5)); }
+  .maintenance-screen { position: fixed; inset: 0; z-index: 9999; display: none; place-items: center; padding: 24px; background: linear-gradient(180deg,rgba(8,10,16,.55),rgba(8,10,16,.88)),url("img/construction.svg") center/cover no-repeat; text-align: center; }
+  .maintenance-screen.active { display: grid; }
+  .maintenance-card { width: min(620px,100%); padding: clamp(28px,6vw,56px); border: 1px solid rgba(255,255,255,.15); border-radius: 24px; background: rgba(18,20,29,.84); box-shadow: 0 24px 90px rgba(0,0,0,.4); backdrop-filter: blur(14px); }
+  .maintenance-card .eyebrow { color: #f2b84b; }
+  .maintenance-card h1 { font-size: clamp(36px,7vw,62px); }
+  .maintenance-card p { color: #d4d5e0; }
+  .maintenance-beacon { display:inline-block; width:10px;height:10px;border-radius:50%;background:#f2b84b;box-shadow:0 0 22px #f2b84b;margin-right:9px; }
   h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 18px; font-weight: 800; }
   h1 span { background: linear-gradient(90deg, #B4A9FF, var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lead { font-size: clamp(17px, 2.2vw, 20px); color: #D4D5E0; max-width: 620px; margin: 0 0 32px; }
@@ -191,6 +198,15 @@
 </style>
 </head>
 <body>
+
+<main class="maintenance-screen" id="maintenance-screen" aria-live="polite" aria-hidden="true">
+  <section class="maintenance-card">
+    <p class="eyebrow"><span class="maintenance-beacon"></span>Under construction</p>
+    <h1>We’re making Nexstrap <span>better.</span></h1>
+    <p id="maintenance-message">We’ll be back soon. Thanks for your patience.</p>
+    <p class="meta">The launcher and website are temporarily in maintenance.</p>
+  </section>
+</main>
 
 <nav>
   <div class="wrap">
@@ -426,6 +442,18 @@
 </footer>
 
 <script>
+  // The dev-only control updates this public state through a GitHub Actions workflow.
+  fetch("maintenance.json?t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(state => {
+      if (!state || state.enabled !== true) return;
+      document.getElementById("maintenance-message").textContent = state.message || "We’re making Nexstrap better. We’ll be back soon.";
+      const screen = document.getElementById("maintenance-screen");
+      screen.classList.add("active");
+      screen.setAttribute("aria-hidden", "false");
+    })
+    .catch(() => {});
+
   // Shows the newest version number. If GitHub can't be reached, the plain text stays.
   fetch("https://api.github.com/repos/brandtmajxi-wq/nexstrap/releases/latest")
     .then(r => r.ok ? r.json() : null)

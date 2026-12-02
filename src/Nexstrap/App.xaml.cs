@@ -105,6 +105,7 @@ public partial class App : Application
         _services.GetRequiredService<ISessionComforts>();
         _services.GetRequiredService<IBackgroundMute>();
         _services.GetRequiredService<PerformanceOverlayService>().Start();
+        _services.GetRequiredService<Nexstrap.Services.Maintenance.GlobalDowntimeService>().Start();
         // Old exe and downloaded update files from a previous self-update.
         _services.GetRequiredService<IUpdateInstaller>().CleanUpAfterUpdate();
 
@@ -304,6 +305,14 @@ public partial class App : Application
         logger.LogInformation("Handling launch link {Link}", RobloxLinks.Redact(uri));
         try
         {
+            var downtime = services.GetRequiredService<Nexstrap.Services.Maintenance.GlobalDowntimeService>();
+            await downtime.RefreshAsync();
+            if (downtime.IsEnabled)
+            {
+                dialogs.Show(Loc.Get("Downtime.Title"), Loc.Format("Downtime.Blocked", downtime.Message), DialogKind.Warning);
+                return;
+            }
+
             var client = services.GetRequiredService<IRobloxClientService>();
             await client.RefreshAsync(checkLatest: false);
 
@@ -387,6 +396,8 @@ public partial class App : Application
         services.AddSingleton<ICardImageUploader>(_ => new CardImageUploader(CreateHttpClient(TimeSpan.FromMinutes(2))));
         services.AddSingleton<IRobloxProcessTuner, RobloxProcessTuner>();
         services.AddSingleton<Nexstrap.Services.Maintenance.ICleanupService, Nexstrap.Services.Maintenance.CleanupService>();
+        services.AddSingleton(sp => new Nexstrap.Services.Maintenance.GlobalDowntimeService(
+            new HttpClient { Timeout = TimeSpan.FromSeconds(6) }, sp.GetRequiredService<ILogger<Nexstrap.Services.Maintenance.GlobalDowntimeService>>()));
         services.AddSingleton<IWindowsStartup, WindowsStartup>();
         services.AddSingleton<IRobloxLocator, RobloxLocator>();
         services.AddSingleton<IRobloxLauncher, RobloxLauncher>();

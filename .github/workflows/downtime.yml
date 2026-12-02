@@ -1,0 +1,65 @@
+name: Global downtime
+
+on:
+  workflow_dispatch:
+    inputs:
+      enabled:
+        description: Show or clear the maintenance page and launcher notice
+        required: true
+        type: choice
+        options: ["true", "false"]
+      message:
+        description: Maintenance message for Nexstrap users
+        required: false
+        default: "We're making Nexstrap better. We'll be back soon."
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - name: Update maintenance state
+        env:
+          MAINTENANCE_ENABLED: ${{ inputs.enabled }}
+          MAINTENANCE_MESSAGE: ${{ inputs.message }}
+        run: |
+          python - <<'PY'
+          import json, os, datetime
+          message = os.environ.get("MAINTENANCE_MESSAGE", "").strip()
+          message = message[:240] or "We're making Nexstrap better. We'll be back soon."
+          state = {
+              "enabled": os.environ["MAINTENANCE_ENABLED"] == "true",
+              "message": message,
+              "updatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()
+          }
+          with open("site/maintenance.json", "w", encoding="utf-8") as f:
+              json.dump(state, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/maintenance.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Set global downtime to $MAINTENANCE_ENABLED"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

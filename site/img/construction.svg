@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#10121b"/><stop offset="1" stop-color="#2b3040"/></linearGradient>
+    <linearGradient id="glow" x2="0" y2="1"><stop stop-color="#f3b84b" stop-opacity=".2"/><stop offset="1" stop-color="#f3b84b" stop-opacity="0"/></linearGradient>
+    <pattern id="stripes" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="18" height="36" fill="#f2b84b"/><rect x="18" width="18" height="36" fill="#171923"/></pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/><circle cx="1200" cy="240" r="330" fill="url(#glow)"/>
+  <g fill="#181b26" opacity=".92"><path d="M0 500h170V300h165v100h90v-210h185v310h135V330h135v170h105V250h185v250h130V350h105v150h195v500H0z"/><path d="M0 610h160v-90h190v90h180V480h170v130h220V520h170v90h210V450h170v160h130v390H0z" fill="#20232e"/></g>
+  <g stroke="#e9b64d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".86"><path d="M390 615V190h24v425M230 220h545M280 220l80 80M360 220l-75 82M730 220l-70 75M400 190h115M750 190l-20 30M510 190v30M690 190v30"/><path d="M920 650V300h24v350M780 330h440M810 330l55 50M1190 330l-65 58M930 300h100"/></g>
+  <g fill="#e9b64d"><path d="M500 220h20v48h-20zM680 220h20v70h-20zM920 330h20v58h-20zM1130 330h20v62h-20z"/><path d="M490 265h40v15h-40zM670 285h40v15h-40zM910 380h40v15h-40zM1120 385h40v15h-40z"/></g>
+  <path d="M0 760h1600v240H0z" fill="#11131b"/><path d="M0 760h1600v24H0z" fill="url(#stripes)" opacity=".8"/>
+  <g fill="#f2b84b" opacity=".85"><rect x="140" y="690" width="170" height="70" rx="8"/><rect x="1230" y="675" width="210" height="85" rx="8"/><path d="M1180 760l70-160h38l-70 160z"/><path d="M330 760l60-135h34l-60 135z"/></g>
+  <g fill="#c7cad5" opacity=".45"><path d="M70 760l90-55 90 55zM1430 760l55-42 65 42z"/><rect x="120" y="760" width="16" height="72"/><rect x="220" y="760" width="16" height="72"/><rect x="1370" y="760" width="14" height="72"/><rect x="1490" y="760" width="14" height="72"/></g>
+</svg>

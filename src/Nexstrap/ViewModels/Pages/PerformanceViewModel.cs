@@ -22,8 +22,38 @@ public sealed partial class PerformanceViewModel(
     IDisplayInfo display,
     IDialogService dialogs,
     INavigationService navigation,
-    Nexstrap.Services.Configuration.ISettingsService settings) : PageViewModel
+    Nexstrap.Services.Configuration.ISettingsService settings,
+    Nexstrap.Services.Maintenance.GlobalDowntimeService downtime) : PageViewModel
 {
+    public bool ShowGlobalDowntimeControl => AppInfo.IsDev;
+    public string GlobalDowntimeStatus => downtime.AdminStatus;
+    public string GlobalDowntimeAction => downtime.IsEnabled ? Loc.Get("Downtime.End") : Loc.Get("Downtime.Start");
+    public bool IsChangingDowntime { get; private set; }
+
+    [RelayCommand]
+    private async Task ToggleGlobalDowntimeAsync()
+    {
+        var enable = !downtime.IsEnabled;
+        var textKey = enable ? "Downtime.ConfirmStart" : "Downtime.ConfirmEnd";
+        if (!dialogs.Confirm(Loc.Get("Downtime.Title"), Loc.Get(textKey), enable ? Loc.Get("Downtime.Start") : Loc.Get("Downtime.End"), Loc.Get("Common.Cancel"))) return;
+
+        IsChangingDowntime = true;
+        OnPropertyChanged(nameof(IsChangingDowntime));
+        try { await downtime.SetEnabledAsync(enable); }
+        catch (Exception ex)
+        {
+            downtime.ReportAdminError("Could not change global downtime. See the error dialog.");
+            dialogs.Show(Loc.Get("Downtime.Title"), ex.Message, DialogKind.Error);
+        }
+        finally
+        {
+            IsChangingDowntime = false;
+            OnPropertyChanged(nameof(IsChangingDowntime));
+            OnPropertyChanged(nameof(GlobalDowntimeAction));
+            OnPropertyChanged(nameof(GlobalDowntimeStatus));
+        }
+    }
+
     private bool _loading;
     private readonly DispatcherTimer _diagnosticsTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private TimeSpan? _lastRobloxCpu;
@@ -225,6 +255,8 @@ public sealed partial class PerformanceViewModel(
 
     private void RefreshDiagnostics(object? sender, EventArgs e)
     {
+        OnPropertyChanged(nameof(GlobalDowntimeStatus));
+        OnPropertyChanged(nameof(GlobalDowntimeAction));
         var cpu = TimeSpan.Zero;
         long memory = 0;
         var count = 0;
