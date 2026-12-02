@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Nexstrap.Core;
 using Nexstrap.Services.Configuration;
+using Nexstrap.Services.Dialogs;
 using Nexstrap.Services.Navigation;
 using Nexstrap.Services.Roblox;
 
@@ -18,13 +19,25 @@ public sealed partial class WelcomeViewModel : PageViewModel
     private readonly ILaunchCoordinator _launch;
     private readonly INavigationService _navigation;
     private readonly ISettingsService _settings;
+    private readonly IDialogService _dialogs;
+    private readonly Nexstrap.Services.Maintenance.GlobalDowntimeService _downtime;
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
 
-    public WelcomeViewModel(ILaunchCoordinator launch, INavigationService navigation, ISettingsService settings)
+    public WelcomeViewModel(ILaunchCoordinator launch, INavigationService navigation, ISettingsService settings,
+        IDialogService dialogs, Nexstrap.Services.Maintenance.GlobalDowntimeService downtime)
     {
         _settings = settings;
+        _dialogs = dialogs;
+        _downtime = downtime;
         _launch = launch;
         _navigation = navigation;
+        downtime.Changed += (_, _) => System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            OnPropertyChanged(nameof(IsMaintenanceMode));
+            OnPropertyChanged(nameof(MaintenanceMessage));
+            OnPropertyChanged(nameof(ShowWelcomeActions));
+            OnPropertyChanged(nameof(ShowDevMaintenanceControl));
+        });
         _clock.Tick += (_, _) => UpdateClock();
         settings.Saved += (_, _) => System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
         {
@@ -42,6 +55,22 @@ public sealed partial class WelcomeViewModel : PageViewModel
     public override string Subtitle => Loc.Get("Page.Welcome");
 
     public override bool HasHeader => false;
+
+    public bool IsMaintenanceMode => _downtime.IsEnabled;
+    public string MaintenanceMessage => _downtime.Message;
+    public bool ShowWelcomeActions => !_downtime.IsEnabled;
+    public bool ShowDevMaintenanceControl => AppInfo.IsDev && _downtime.IsEnabled;
+
+    [RelayCommand]
+    private async Task EndMaintenanceAsync()
+    {
+        if (!AppInfo.IsDev || !_downtime.IsEnabled) return;
+        if (!_dialogs.Confirm(Loc.Get("Downtime.Title"), Loc.Get("Downtime.WelcomeEndConfirm"),
+                Loc.Get("Downtime.End"), Loc.Get("Common.Cancel"))) return;
+
+        try { await _downtime.SetEnabledAsync(false); }
+        catch (Exception ex) { _dialogs.Show(Loc.Get("Downtime.Title"), ex.Message, DialogKind.Error); }
+    }
 
     public override ImageSource Backdrop => ImageFor(City is { } city
         ? $"Resources/Welcome/{city}-{Part.ToString().ToLowerInvariant()}.jpg"

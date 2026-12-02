@@ -13,6 +13,11 @@
             <Button Content="{Binding GlobalDowntimeAction}" Command="{Binding ToggleGlobalDowntimeCommand}"
                     IsEnabled="{Binding IsChangingDowntime, Converter={StaticResource InverseBool}}" Padding="12,6" />
         </ui:SettingCard>
+        <ui:SettingCard Icon="&#xE8A7;" Header="{DynamicResource L.Downtime.Preview}" Description="{DynamicResource L.Downtime.Preview.Text}"
+                        Margin="0,0,0,10" Visibility="{Binding ShowGlobalDowntimeControl, Converter={StaticResource BoolToVisibility}}">
+            <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding MaintenancePreview, Mode=TwoWay}"
+                      AutomationProperties.Name="{DynamicResource L.Downtime.Preview}" />
+        </ui:SettingCard>
 
         <!-- ===== Low-end PC mode ===== -->
         <ui:SettingCard Icon="&#xEC48;" Header="{DynamicResource L.Performance.LowEnd}" Description="{DynamicResource L.Performance.LowEnd.Text}" Margin="0,0,0,8">

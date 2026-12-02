@@ -33,7 +33,18 @@
             <ScaleTransform ScaleX="{DynamicResource App.Scale}" ScaleY="{DynamicResource App.Scale}" />
         </Grid.LayoutTransform>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="{DynamicResource Sidebar.Width}" />
+            <ColumnDefinition>
+                <ColumnDefinition.Style>
+                    <Style TargetType="ColumnDefinition">
+                        <Setter Property="Width" Value="{DynamicResource Sidebar.Width}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMaintenanceMode}" Value="True">
+                                <Setter Property="Width" Value="0" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ColumnDefinition.Style>
+            </ColumnDefinition>
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
@@ -56,7 +67,8 @@
         </Border>
 
         <!-- ===== Sidebar ===== -->
-        <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
+        <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0"
+                Visibility="{Binding IsMaintenanceMode, Converter={StaticResource InverseBoolToVisibility}}">
             <DockPanel Margin="14,0,14,14">
                 <!-- Brand -->
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,18,0,26">
@@ -104,7 +116,8 @@
             </Grid.RowDefinitions>
 
             <!-- Settings search -->
-            <Grid Width="300" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="36,7,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
+            <Grid Width="300" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="36,7,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
+                  Visibility="{Binding IsMaintenanceMode, Converter={StaticResource InverseBoolToVisibility}}">
                 <TextBox x:Name="SettingsSearch" ui:Ui.Icon="&#xE721;" ui:Ui.Placeholder="{DynamicResource L.Search.Placeholder}" AutomationProperties.Name="{DynamicResource L.Search.Placeholder}"
                          Text="{Binding SettingsQuery, UpdateSourceTrigger=PropertyChanged}">
                     <TextBox.InputBindings>
@@ -148,8 +161,17 @@
                 </Grid.RowDefinitions>
                 <StackPanel Margin="36,0,36,18">
                     <!-- Update banner: set by the quick check each launch -->
-                    <Border CornerRadius="10" Padding="14,8" Margin="0,0,0,14" Background="{DynamicResource Brush.AccentSoft}"
-                            Visibility="{Binding UpdateBanner, Converter={StaticResource NullToVisibility}}">
+                    <Border CornerRadius="10" Padding="14,8" Margin="0,0,0,14" Background="{DynamicResource Brush.AccentSoft}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="{Binding UpdateBanner, Converter={StaticResource NullToVisibility}}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMaintenanceMode}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource L.Main.ViewUpdate}" Padding="10,4" Command="{Binding ViewUpdateCommand}" />

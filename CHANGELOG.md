@@ -2,6 +2,12 @@
 
 All notable changes to Nexstrap are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.47.0] - 2026-12-02
+
+### Added
+- **Global maintenance screen**: when downtime is enabled, Nexstrap opens directly to a maintenance Welcome screen, hides launcher navigation and normal actions, and pauses Roblox launches. The launcher checks the hosted status at startup and while running.
+- **Dev maintenance preview**: preview the construction maintenance page without changing the global downtime state.
+
 ## [1.46.0] - 2026-12-01
 
 ### Crash helper, accessibility and performance overlay

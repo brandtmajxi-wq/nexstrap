@@ -10,6 +10,7 @@ using Nexstrap.Services.FastFlags;
 using Nexstrap.Services.Navigation;
 using Nexstrap.Services.Performance;
 using Nexstrap.Services.Roblox;
+using Nexstrap.Views;
 using System.Windows.Threading;
 
 namespace Nexstrap.ViewModels.Pages;
@@ -25,10 +26,47 @@ public sealed partial class PerformanceViewModel(
     Nexstrap.Services.Configuration.ISettingsService settings,
     Nexstrap.Services.Maintenance.GlobalDowntimeService downtime) : PageViewModel
 {
+    private MaintenancePreviewWindow? _maintenancePreviewWindow;
+    private bool _maintenancePreview;
+
     public bool ShowGlobalDowntimeControl => AppInfo.IsDev;
     public string GlobalDowntimeStatus => downtime.AdminStatus;
     public string GlobalDowntimeAction => downtime.IsEnabled ? Loc.Get("Downtime.End") : Loc.Get("Downtime.Start");
     public bool IsChangingDowntime { get; private set; }
+
+    public bool MaintenancePreview
+    {
+        get => _maintenancePreview;
+        set
+        {
+            if (value == _maintenancePreview || !AppInfo.IsDev) return;
+            _maintenancePreview = value;
+            OnPropertyChanged();
+            if (value)
+            {
+                var window = new MaintenancePreviewWindow(downtime.Message)
+                {
+                    Owner = System.Windows.Application.Current.MainWindow,
+                    WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner
+                };
+                _maintenancePreviewWindow = window;
+                window.Closed += (_, _) =>
+                {
+                    _maintenancePreviewWindow = null;
+                    if (!_maintenancePreview) return;
+                    _maintenancePreview = false;
+                    OnPropertyChanged(nameof(MaintenancePreview));
+                };
+                window.Show();
+            }
+            else
+            {
+                var window = _maintenancePreviewWindow;
+                _maintenancePreviewWindow = null;
+                window?.Close();
+            }
+        }
+    }
 
     [RelayCommand]
     private async Task ToggleGlobalDowntimeAsync()

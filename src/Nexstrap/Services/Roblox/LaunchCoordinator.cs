@@ -62,11 +62,7 @@ public sealed class LaunchCoordinator(
     private async Task<LaunchResult?> RunAsync(Func<RobloxInstallation, LaunchResult> launch, bool replacesGame, Action? onStarted, bool quiet = false, Action? beforeLaunch = null)
     {
         await downtime.RefreshAsync();
-        if (downtime.IsEnabled)
-        {
-            dialogs.Show(Loc.Get("Downtime.Title"), Loc.Format("Downtime.Blocked", downtime.Message), DialogKind.Warning);
-            return null;
-        }
+        if (downtime.IsEnabled) return null;
 
         var state = client.State;
         if (state.Preferred is not { } installation)

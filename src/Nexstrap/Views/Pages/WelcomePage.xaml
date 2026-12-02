@@ -8,6 +8,21 @@
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:WelcomeViewModel}">
     <!-- The landscape behind this page is drawn by MainWindow from Backdrop -->
     <StackPanel Margin="4,44,0,0">
+        <Border Background="#D9161822" BorderBrush="#F2B84B" BorderThickness="1" CornerRadius="14"
+                Padding="22,18" Margin="0,0,0,28" MaxWidth="740" HorizontalAlignment="Left"
+                Visibility="{Binding IsMaintenanceMode, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource L.Downtime.WelcomeTitle}" Foreground="#F2B84B" FontSize="14" FontWeight="Bold" />
+                <TextBlock Text="{Binding MaintenanceMessage}" Foreground="White" FontSize="24" FontWeight="SemiBold"
+                           TextWrapping="Wrap" Margin="0,8,0,0" />
+                <TextBlock Text="{DynamicResource L.Downtime.WelcomeText}" Foreground="#D4D5E0" FontSize="15"
+                           TextWrapping="Wrap" Margin="0,4,0,0" />
+                <Button Content="{DynamicResource L.Downtime.DevEndButton}" Style="{StaticResource Button.Primary}"
+                        Padding="16,8" Margin="0,16,0,0" HorizontalAlignment="Left"
+                        Visibility="{Binding ShowDevMaintenanceControl, Converter={StaticResource BoolToVisibility}}"
+                        Command="{Binding EndMaintenanceCommand}" />
+            </StackPanel>
+        </Border>
         <StackPanel TextBlock.Foreground="White">
             <StackPanel.Effect>
                 <DropShadowEffect BlurRadius="18" ShadowDepth="1" Opacity="0.55" Color="Black" />
@@ -34,7 +49,7 @@
             <TextBlock Text="{Binding MoscowLine}" FontFamily="{DynamicResource Font.Primary}" FontSize="15" Opacity="0.9" Margin="0,4,0,0"
                        Visibility="{Binding MoscowLine, Converter={StaticResource NullToVisibility}}" />
         </StackPanel>
-        <WrapPanel Margin="0,26,0,0">
+        <WrapPanel Margin="0,26,0,0" Visibility="{Binding ShowWelcomeActions, Converter={StaticResource BoolToVisibility}}">
             <Button Style="{StaticResource Button.Play}" ui:Ui.Icon="&#xE768;" Content="{DynamicResource L.Home.PlayRoblox}" MinWidth="180" Margin="0,0,10,6"
                     Command="{Binding PlayCommand}" />
             <Button Content="{DynamicResource L.FastFlags.GoToHome}" Padding="16,8" Margin="0,0,0,6" VerticalAlignment="Center" Command="{Binding GoHomeCommand}" />

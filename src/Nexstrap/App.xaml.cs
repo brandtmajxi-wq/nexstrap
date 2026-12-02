@@ -39,7 +39,7 @@ public partial class App : Application
     /// <summary>Parsed command line, available to any component.</summary>
     public static StartupOptions Options { get; private set; } = new();
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         Options = StartupOptions.Parse(e.Args);
@@ -117,7 +117,9 @@ public partial class App : Application
             return;
         }
 
-        var offerSetup = !AppInfo.IsDev && install.ShouldOfferSetup(Options);
+        var downtime = _services.GetRequiredService<Nexstrap.Services.Maintenance.GlobalDowntimeService>();
+        await downtime.RefreshAsync();
+        var offerSetup = !downtime.IsEnabled && !AppInfo.IsDev && install.ShouldOfferSetup(Options);
         if (offerSetup && !RunSetup())
             return;
 
@@ -130,7 +132,8 @@ public partial class App : Application
         var window = _services.GetRequiredService<MainWindow>();
         MainWindow = window;
         var shell = _services.GetRequiredService<MainWindowViewModel>();
-        shell.NavigateToStartPage(Options.StartPage);
+        if (downtime.IsEnabled) shell.NavigateToStartPage("Welcome");
+        else shell.NavigateToStartPage(Options.StartPage);
         if (Options.CapturePath is null) _services.GetRequiredService<ITrayService>().Show();
         if (Options.CapturePath is null) _services.GetRequiredService<IRobloxAutoUpdater>().Start();
         if (Options.CapturePath is null && settings.Current.Launcher.GlobalHotkeys) _services.GetRequiredService<IHotkeyService>().Apply(true);
@@ -182,6 +185,7 @@ public partial class App : Application
     private async Task StartupPromptsAsync(MainWindowViewModel shell)
     {
         await shell.CheckForUpdatesOnLaunchAsync();
+        if (_services?.GetRequiredService<Nexstrap.Services.Maintenance.GlobalDowntimeService>().IsEnabled == true) return;
         if (Options.CapturePath is not null) return;
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         ShowStartupQuestions();
@@ -309,7 +313,7 @@ public partial class App : Application
             await downtime.RefreshAsync();
             if (downtime.IsEnabled)
             {
-                dialogs.Show(Loc.Get("Downtime.Title"), Loc.Format("Downtime.Blocked", downtime.Message), DialogKind.Warning);
+                logger.LogInformation("Blocked a Roblox protocol launch because global maintenance is active");
                 return;
             }
 

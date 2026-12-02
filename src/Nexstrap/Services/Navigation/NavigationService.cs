@@ -30,7 +30,8 @@ public sealed record ShowUpdatesMessage;
 /// ViewModel-first navigation. Pages are DI singletons so their state survives
 /// switching tabs; views are resolved from DataTemplates in App.xaml.
 /// </summary>
-public sealed class NavigationService(IServiceProvider services, ILogger<NavigationService> logger)
+public sealed class NavigationService(IServiceProvider services, ILogger<NavigationService> logger,
+    Nexstrap.Services.Maintenance.GlobalDowntimeService downtime)
     : ObservableObject, INavigationService
 {
     private PageViewModel? _currentPage;
@@ -55,6 +56,7 @@ public sealed class NavigationService(IServiceProvider services, ILogger<Navigat
 
     public void NavigateTo(Type pageType)
     {
+        if (downtime.IsEnabled && pageType != typeof(WelcomeViewModel)) pageType = typeof(WelcomeViewModel);
         if (CurrentPage?.GetType() == pageType) return;
 
         var page = (PageViewModel)services.GetRequiredService(pageType);

@@ -19,6 +19,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IUpdateService _updates;
     private readonly ISettingsService _settings;
     private readonly INotificationCenter _notifications;
+    private readonly Nexstrap.Services.Maintenance.GlobalDowntimeService? _downtime;
 
     /// <summary>Every page, including hidden ones: links inside the app can still open them.</summary>
     private readonly IReadOnlyList<NavItem> _pages;
@@ -28,8 +29,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public MainWindowViewModel(INavigationService navigation, IUpdateService updates, ISettingsService settings, INotificationCenter notifications,
         Nexstrap.Services.Roblox.ILaunchCoordinator? launch = null, Nexstrap.Services.Roblox.ILastServerService? lastServer = null,
-        Nexstrap.Services.Roblox.IRobloxSessionService? session = null)
+        Nexstrap.Services.Roblox.IRobloxSessionService? session = null,
+        Nexstrap.Services.Maintenance.GlobalDowntimeService? downtime = null)
     {
+        _downtime = downtime;
         _session = session;
         if (session is not null && NewLook.Styles)
         {
@@ -39,6 +42,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _launch = launch;
         _lastServer = lastServer;
         Navigation = navigation;
+        if (downtime is not null)
+            downtime.Changed += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                OnPropertyChanged(nameof(IsMaintenanceMode));
+                OnPropertyChanged(nameof(ShowSnow));
+                if (IsMaintenanceMode) Navigation.NavigateTo<WelcomeViewModel>();
+            });
         _updates = updates;
         _settings = settings;
         _notifications = notifications;
@@ -96,6 +106,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public INavigationService Navigation { get; }
 
+    public bool IsMaintenanceMode => _downtime?.IsEnabled == true;
+
     // ===== Settings search =====
 
     public ObservableCollection<SettingResult> SearchResults { get; } = [];
@@ -140,7 +152,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowTagline));
     }
 
-    public bool ShowSnow => _settings.Current.Winter.Snow && WinterSeason.Resolve(_settings.Current.Winter, DateTime.Now, WinterSeason.Available).Winter;
+    public bool ShowSnow => !IsMaintenanceMode && _settings.Current.Winter.Snow && WinterSeason.Resolve(_settings.Current.Winter, DateTime.Now, WinterSeason.Available).Winter;
 
     private void ArrangeSidebar()
     {
@@ -285,6 +297,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Opens the start page, honouring --page &lt;Title&gt; when given.</summary>
     public void NavigateToStartPage(string? requested)
     {
+        if (IsMaintenanceMode)
+        {
+            Navigation.NavigateTo<WelcomeViewModel>();
+            return;
+        }
         var target = _pages.Concat(FooterItems).FirstOrDefault(i =>
                          string.Equals(i.Title.Replace(" ", ""), requested?.Replace(" ", ""), StringComparison.OrdinalIgnoreCase))
                      ?? NavItems[0];
