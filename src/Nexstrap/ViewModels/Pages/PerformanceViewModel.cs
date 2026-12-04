@@ -142,18 +142,6 @@ public sealed partial class PerformanceViewModel(
 
     public bool PlayUsesNexstrapBuild => client.State.Preferred?.Source == InstallationSource.Nexstrap;
 
-    public bool PerformanceOverlay
-    {
-        get => settings.Current.Launcher.ShowPerformanceOverlay;
-        set
-        {
-            if (value == settings.Current.Launcher.ShowPerformanceOverlay) return;
-            settings.Current.Launcher.ShowPerformanceOverlay = value;
-            settings.Save();
-            OnPropertyChanged();
-        }
-    }
-
     [ObservableProperty]
     private string _diagnosticsText = Loc.Get("Performance.Diagnostics.NotRunning");
 

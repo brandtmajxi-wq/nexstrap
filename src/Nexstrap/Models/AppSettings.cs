@@ -355,9 +355,6 @@ public sealed class LauncherSettings
     /// <summary>Low-end PC mode: no animations, weather, snow, page transitions or background blur in Nexstrap.</summary>
     public bool LowEndMode { get; set; }
 
-    /// <summary>DEV-only floating performance overlay, shown while a Roblox session is active.</summary>
-    public bool ShowPerformanceOverlay { get; set; } = true;
-
     /// <summary>Your own notes on games (place ID → note), shown on the Games page.</summary>
     public Dictionary<long, string> GameNotes { get; set; } = [];
 

@@ -1232,8 +1232,6 @@
   "Stats.LongestSession": "Longest session",
   "Stats.DifferentGames": "Different games",
   "Performance.Diagnostics.Title": "Performance troubleshooting",
-  "Performance.Overlay": "In-game performance overlay",
-  "Performance.Overlay.Text": "Shows Roblox CPU/GPU usage and available temperatures in a small click-through panel. For FPS, use Roblox's Shift+F5 stats. Sensors may not be available on every PC.",
   "Downtime.Title": "Global maintenance mode",
   "Downtime.Preview": "Preview maintenance screen",
   "Downtime.Preview.Text": "Opens a local preview of the construction page. This does not turn on downtime or affect users.",

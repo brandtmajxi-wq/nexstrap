@@ -2,6 +2,12 @@
 
 All notable changes to Nexstrap are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.47.1] - 2026-12-04
+
+### Changed
+- Removed the floating in-game performance overlay and its Performance settings toggle.
+- Removed its hardware monitoring dependencies; the rest of the Performance page is unchanged.
+
 ## [1.47.0] - 2026-12-02
 
 ### Added
