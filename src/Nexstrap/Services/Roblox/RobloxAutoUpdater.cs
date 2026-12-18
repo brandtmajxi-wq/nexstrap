@@ -20,7 +20,6 @@ public interface IRobloxAutoUpdater : IDisposable
 /// </summary>
 public sealed class RobloxAutoUpdater : IRobloxAutoUpdater
 {
-    private const string InstallLock = @"Local\Nexstrap.RobloxInstall";
     private static readonly TimeSpan CheckEvery = TimeSpan.FromMinutes(30);
 
     private readonly IRobloxClientService _client;
@@ -28,7 +27,6 @@ public sealed class RobloxAutoUpdater : IRobloxAutoUpdater
     private readonly ISettingsService _settings;
     private readonly ILogger<RobloxAutoUpdater> _logger;
     private readonly Func<bool> _robloxRunning;
-    private readonly string? _lockName;
 
     private DispatcherTimer? _timer;
     private CancellationTokenSource? _install;
@@ -37,17 +35,16 @@ public sealed class RobloxAutoUpdater : IRobloxAutoUpdater
 
     public RobloxAutoUpdater(IRobloxClientService client, IRobloxLauncher launcher, IRobloxSessionService session,
         ISettingsService settings, ILogger<RobloxAutoUpdater> logger)
-        : this(client, session, settings, logger, launcher.IsRobloxRunning, InstallLock) { }
+        : this(client, session, settings, logger, launcher.IsRobloxRunning) { }
 
     internal RobloxAutoUpdater(IRobloxClientService client, IRobloxSessionService session, ISettingsService settings,
-        ILogger<RobloxAutoUpdater> logger, Func<bool> robloxRunning, string? lockName)
+        ILogger<RobloxAutoUpdater> logger, Func<bool> robloxRunning)
     {
         _client = client;
         _session = session;
         _settings = settings;
         _logger = logger;
         _robloxRunning = robloxRunning;
-        _lockName = lockName;
     }
 
     /// <summary>
@@ -85,10 +82,6 @@ public sealed class RobloxAutoUpdater : IRobloxAutoUpdater
     {
         if (_busy || !ShouldUpdate(_client.State, _settings.Current.Launcher, _robloxRunning(), _failedVersion)) return;
 
-        // The installed copy and the dev copy share one folder of Roblox builds.
-        using var shared = _lockName is null ? null : new Semaphore(1, 1, _lockName);
-        if (shared?.WaitOne(0) == false) return;
-
         _busy = true;
         _install = new CancellationTokenSource();
         var version = _client.State.Latest!.VersionHash;
@@ -111,7 +104,6 @@ public sealed class RobloxAutoUpdater : IRobloxAutoUpdater
             _install.Dispose();
             _install = null;
             _busy = false;
-            shared?.Release();
         }
     }
 

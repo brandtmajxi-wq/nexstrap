@@ -397,6 +397,7 @@
   "Launch.NotNow": "Not now",
   "Launch.Place": "Place {0}",
   "Launch.AnInstallationIsAlreadyRunning": "An installation is already running.",
+  "Launch.WaitingForInstallation": "Waiting for the current Roblox installation to finish...",
   "Launch.OnlyBuildsInstalledByNexstrapCan": "Only builds installed by Nexstrap can be removed here.",
   "Launch.CloseRobloxBeforeRemovingAnInstallation": "Close Roblox before removing an installation.",
   "Launch.CouldntReachRobloxToCheckThe": "Couldn't reach Roblox to check the latest version. Check your connection.",

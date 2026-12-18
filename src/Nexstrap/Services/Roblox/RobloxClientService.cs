@@ -53,7 +53,43 @@ public sealed class RobloxClientService(
     ISettingsService settings,
     ILogger<RobloxClientService> logger) : IRobloxClientService
 {
+    private const string SharedInstallLockName = @"Local\Nexstrap.RobloxInstall";
     private readonly SemaphoreSlim _installGate = new(1, 1);
+
+    private async Task<IDisposable> AcquireInstallGateAsync(IProgress<InstallProgress>? progress, CancellationToken ct)
+    {
+        await _installGate.WaitAsync(ct);
+        Semaphore? shared = null;
+        var acquired = false;
+        try
+        {
+            shared = new Semaphore(1, 1, SharedInstallLockName);
+            if (!shared.WaitOne(0))
+            {
+                progress?.Report(new InstallProgress(Loc.Get("Launch.WaitingForInstallation"), 0, 0));
+                while (!shared.WaitOne(0)) await Task.Delay(250, ct);
+            }
+            acquired = true;
+            return new InstallGateLease(_installGate, shared);
+        }
+        catch
+        {
+            if (acquired) shared?.Release();
+            shared?.Dispose();
+            _installGate.Release();
+            throw;
+        }
+    }
+
+    private sealed class InstallGateLease(SemaphoreSlim local, Semaphore shared) : IDisposable
+    {
+        public void Dispose()
+        {
+            shared.Release();
+            shared.Dispose();
+            local.Release();
+        }
+    }
 
     public ClientState State { get; private set; } = ClientState.Empty;
 
@@ -114,9 +150,9 @@ public sealed class RobloxClientService(
 
     public async Task<RobloxInstallation> InstallLatestAsync(IProgress<InstallProgress>? progress, CancellationToken ct = default)
     {
-        if (!await _installGate.WaitAsync(0, ct))
-            throw new InstallException(Loc.Get("Launch.AnInstallationIsAlreadyRunning"));
-        try
+        // Serialize installs both inside this launcher and across its regular and
+        // Dev copies, which share the same Roblox installation folders.
+        using (await AcquireInstallGateAsync(progress, ct))
         {
             var latest = await deployment.GetLatestVersionAsync(ct);
             var dir = await deployment.InstallAsync(latest, progress, ct);
@@ -131,10 +167,6 @@ public sealed class RobloxClientService(
 
             return State.Installations.First(i => string.Equals(i.Directory, dir, StringComparison.OrdinalIgnoreCase));
         }
-        finally
-        {
-            _installGate.Release();
-        }
     }
 
     public async Task<RobloxInstallation> RepairAsync(RobloxInstallation installation, IProgress<InstallProgress>? progress, CancellationToken ct = default)
@@ -143,17 +175,11 @@ public sealed class RobloxClientService(
             throw new InvalidOperationException(Loc.Get("Launch.OnlyBuildsInstalledByNexstrapCan"));
         if (launcher.IsRobloxRunning())
             throw new InvalidOperationException(Loc.Get("Home.Repair.CloseRoblox"));
-        if (!await _installGate.WaitAsync(0, ct))
-            throw new InstallException(Loc.Get("Launch.AnInstallationIsAlreadyRunning"));
-        try
+        using (await AcquireInstallGateAsync(progress, ct))
         {
             var dir = await deployment.RepairAsync(new ClientVersionInfo(installation.ClientVersion ?? "", installation.VersionHash), progress, ct);
             await RefreshAsync(checkLatest: false, ct);
             return State.Installations.FirstOrDefault(i => string.Equals(i.Directory, dir, StringComparison.OrdinalIgnoreCase)) ?? installation;
-        }
-        finally
-        {
-            _installGate.Release();
         }
     }
 

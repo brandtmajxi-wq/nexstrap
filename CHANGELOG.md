@@ -2,6 +2,11 @@
 
 All notable changes to Nexstrap are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.47.2] - 2026-12-18
+
+### Fixed
+- Roblox installs and repairs now wait for other Nexstrap launcher instances using the shared install folders, instead of colliding or reporting that another installation is running.
+
 ## [1.47.1] - 2026-12-04
 
 ### Changed

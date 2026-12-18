@@ -44,7 +44,7 @@ public class RobloxAutoUpdaterTests
     }
 
     private static RobloxAutoUpdater Create(FakeClient client, MemorySettings? settings = null, bool running = false) =>
-        new(client, new FakeSession(), settings ?? new MemorySettings(), NullLogger<RobloxAutoUpdater>.Instance, () => running, null);
+        new(client, new FakeSession(), settings ?? new MemorySettings(), NullLogger<RobloxAutoUpdater>.Instance, () => running);
 
     [Fact]
     public async Task Updates_a_nexstrap_build_when_roblox_is_closed()
