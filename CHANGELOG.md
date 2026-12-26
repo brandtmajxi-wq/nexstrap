@@ -2,6 +2,12 @@
 
 All notable changes to Nexstrap are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.47.3] - 2026-12-26
+
+### Fixed
+- Ignore repeated Roblox join messages so game timing and server details stay intact.
+- Keep the Roblox process handle open while tracking a session to improve exit code detection and crash reporting.
+
 ## [1.47.2] - 2026-12-18
 
 ### Fixed

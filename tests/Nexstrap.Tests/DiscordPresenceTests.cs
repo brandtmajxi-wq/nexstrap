@@ -48,6 +48,16 @@ public class RobloxLogParserTests
         Assert.Null(RobloxLogParser.Apply(menu, "2026-11-03T13:47:21.539Z,0.5,0c30,6 [FLog::SingleSurfaceApp] setStage: (stage:Native)"));
         Assert.Null(RobloxLogParser.Apply(menu, Load)); // load-time line without a join
     }
+
+    [Fact]
+    public void Repeated_join_preserves_game_details_and_start_time()
+    {
+        var menu = new RobloxActivity(RobloxActivityKind.Menu, DateTime.UtcNow);
+        var game = RobloxLogParser.Apply(menu, Join)!;
+        game = RobloxLogParser.Apply(game, Load)!;
+        Assert.Null(RobloxLogParser.Apply(game, Join));
+        Assert.Equal(10757247806, game.UniverseId);
+    }
 }
 
 public class PresenceContentTests

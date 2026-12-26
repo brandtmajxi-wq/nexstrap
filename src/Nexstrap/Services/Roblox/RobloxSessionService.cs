@@ -42,7 +42,14 @@ public static partial class RobloxLogParser
 
         var join = JoiningGame().Match(line);
         if (join.Success && long.TryParse(join.Groups[2].Value, out var place))
+        {
+            // Roblox can log the same join more than once. Keep the original
+            // timestamp and any server details already learned for this game.
+            if (current.Kind == RobloxActivityKind.InGame && current.PlaceId == place
+                && string.Equals(current.JobId, join.Groups[1].Value, StringComparison.OrdinalIgnoreCase))
+                return null;
             return new RobloxActivity(RobloxActivityKind.InGame, Timestamp(line), place, null, join.Groups[1].Value);
+        }
 
         var server = ServerAddress().Match(line);
         if (server.Success && current.Kind == RobloxActivityKind.InGame && current.ServerAddress != server.Groups[1].Value)
@@ -231,16 +238,58 @@ public sealed class RobloxSessionService(ILogger<RobloxSessionService> logger) :
     /// </summary>
     private static async Task<Process?> ResolveProcessAsync(int processId, CancellationToken ct)
     {
-        try
+        var started = OpenForTracking(processId);
+        if (started is not null)
         {
-            var started = Process.GetProcessById(processId);
-            await Task.Delay(TimeSpan.FromSeconds(3), ct);
-            if (!started.HasExited) return started;
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(3), ct);
+                if (!started.HasExited) return started;
+            }
+            catch
+            {
+                started.Dispose();
+                throw;
+            }
             started.Dispose();
         }
-        catch (ArgumentException) { /* already gone */ }
 
-        return Process.GetProcessesByName("RobloxPlayerBeta").OrderByDescending(p => p.StartTime).FirstOrDefault();
+        Process? newest = null;
+        var newestStart = DateTime.MinValue;
+        foreach (var candidate in Process.GetProcessesByName("RobloxPlayerBeta"))
+        {
+            try
+            {
+                // Open the handle while the process is alive so ExitCode remains
+                // available after it closes.
+                _ = candidate.Handle;
+                var start = candidate.StartTime;
+                if (!candidate.HasExited && start > newestStart)
+                {
+                    newest?.Dispose();
+                    newest = candidate;
+                    newestStart = start;
+                    continue;
+                }
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+            candidate.Dispose();
+        }
+        return newest;
+    }
+
+    private static Process? OpenForTracking(int processId)
+    {
+        Process? process = null;
+        try
+        {
+            process = Process.GetProcessById(processId);
+            _ = process.Handle;
+            if (!process.HasExited) return process;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        process?.Dispose();
+        return null;
     }
 
     private static async Task<string?> FindLogAsync(DateTime launchedAtUtc, CancellationToken ct)
